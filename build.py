@@ -208,10 +208,15 @@ def page(site, slug, title, body, desc, listed=True):
               f'<meta property="og:image:height" content="630"><meta property="og:image:alt" '
               f'content="Kaspaguy: what\'s being built on Kaspa, with the evidence. Dated, sourced, no paid listings.">'
               f'<meta name="twitter:card" content="summary_large_image">')
+    org = {"@type": "Organization", "@id": site["base_url"] + "/#org", "name": "Kaspaguy", "url": site["base_url"] + "/",
+           "logo": site["base_url"] + "/icon.svg", "email": site["contact"]}
+    ld = {"@context": "https://schema.org", "@graph": [org, {"@type": "WebPage", "@id": url, "url": url, "name": full,
+          "description": desc, "inLanguage": "en", "dateModified": TODAY.isoformat(), "publisher": {"@id": org["@id"]}}]}
+    schema = (f'<script type="application/ld+json">{json.dumps(ld).replace("<", chr(92) + "u003c")}</script>') if listed else ""
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(full)}</title><meta name="description" content="{e(desc)}">{robots}
-{social}
+{social}{schema}
 <link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css?v={STYLE_V}"></head>
 <body>{banner}
 <header class="top"><div class="wrap"><a class="brand" href="/"><img src="/icon.svg" width="26" height="26" alt="">Kaspaguy</a>
